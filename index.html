@@ -44,6 +44,7 @@ button.play:hover{filter:brightness(1.1)}
 button.ghost{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:999px;
 padding:11px 22px;font-weight:800;font-size:17px;color:var(--ink)}
 button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+button.ghost.active{background:linear-gradient(90deg,var(--accent),var(--pink));border-color:transparent;color:#fff}
 .tree{text-align:center;margin:10px 0}
 .treeRow{display:flex;justify-content:center;gap:clamp(6px,2vw,22px);align-items:center;margin:6px 0;flex-wrap:wrap}
 .treeArrow{font-size:30px;color:var(--accent);font-weight:800}
@@ -166,7 +167,11 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 <!-- 7 HITTA FELEN -->
 <section class="slide" data-title="7 · Hitta felen">
 <h2>Hitta felen! 🔍</h2>
-<p class="lead">Här är en <b>enkel melodi</b> – men någon har skrivit <b>fel toner</b> på tre ställen. Lyssna, sjung med och klicka på noterna ni tror är fel!</p>
+<p class="lead">Här är en <b>enkel melodi</b> – men någon har skrivit <b>fel toner</b> på tre ställen. Välj melodi, lyssna, sjung med och klicka på noterna ni tror är fel!</p>
+<div class="controls" id="felPicker">
+<button class="ghost active" data-song="0">🎵 Broder Jakob</button>
+<button class="ghost" data-song="1">⭐ Blinka lilla stjärna</button>
+</div>
 <div class="staffWrap" id="felStaff"></div>
 <div class="verdict" id="felVerdict"></div>
 <div class="controls">
@@ -175,7 +180,7 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 <button class="ghost" id="felReset">Börja om</button>
 </div>
 <div class="step" id="felAnswer">
-<p class="lead" style="text-align:center">Det är <b>Broder Jakob</b>! Så här ska den låta:</p>
+<p class="lead" style="text-align:center" id="felAnswerTitle">Det är <b>Broder Jakob</b>! Så här ska den låta:</p>
 <div class="staffWrap" id="felCorrectStaff"></div>
 <div class="controls"><button class="play" id="felPlayCorrect">▶ Spela rätt melodi</button></div>
 </div>
@@ -243,6 +248,23 @@ const FEL_CORRECT=[
  [["G4",.5],["A4",.5],["G4",.5],["F4",.5],["E4",1],["C4",1]],
  [["G4",.5],["A4",.5],["G4",.5],["F4",.5],["E4",1],["C4",1]],
  [["C4",1],["G3",1],["C4",2]],[["C4",1],["G3",1],["C4",2]]];
+const BLINKA_CORRECT=[ /* Blinka lilla stjärna i C-dur, 12 takter */
+ [["C4",1],["C4",1],["G4",1],["G4",1]],[["A4",1],["A4",1],["G4",2]],
+ [["F4",1],["F4",1],["E4",1],["E4",1]],[["D4",1],["D4",1],["C4",2]],
+ [["G4",1],["G4",1],["F4",1],["F4",1]],[["E4",1],["E4",1],["D4",2]],
+ [["G4",1],["G4",1],["F4",1],["F4",1]],[["E4",1],["E4",1],["D4",2]],
+ [["C4",1],["C4",1],["G4",1],["G4",1]],[["A4",1],["A4",1],["G4",2]],
+ [["F4",1],["F4",1],["E4",1],["E4",1]],[["D4",1],["D4",1],["C4",2]]];
+const BLINKA_WRONG=[ /* tre inlagda fel: takt 2 A→B, takt 5 F→E, takt 11 E→D */
+ [["C4",1],["C4",1],["G4",1],["G4",1]],[["A4",1],["B4",1],["G4",2]],
+ [["F4",1],["F4",1],["E4",1],["E4",1]],[["D4",1],["D4",1],["C4",2]],
+ [["G4",1],["G4",1],["E4",1],["F4",1]],[["E4",1],["E4",1],["D4",2]],
+ [["G4",1],["G4",1],["F4",1],["F4",1]],[["E4",1],["E4",1],["D4",2]],
+ [["C4",1],["C4",1],["G4",1],["G4",1]],[["A4",1],["A4",1],["G4",2]],
+ [["F4",1],["F4",1],["D4",1],["E4",1]],[["D4",1],["D4",1],["C4",2]]];
+const FEL_SONGS=[
+ {name:"Broder Jakob",wrong:FEL_WRONG,correct:FEL_CORRECT},
+ {name:"Blinka lilla stjärna",wrong:BLINKA_WRONG,correct:BLINKA_CORRECT}];
 const REBUSES=[
  {parts:[["D",1],["A",1],["G",1],["G",0]],answer:"DAGG"},
  {parts:[["B",1],["A",1],["G",1],["A",1],["R",0],["E",1]],answer:"BAGARE"},
@@ -505,11 +527,24 @@ $("#bjornStaff").addEventListener("click",e=>{
  const g=e.target.closest(".noteHit");if(g)tone(midiOf(g.dataset.name),0,.8,.5);});
 
 /* ---- Hitta felen ---- */
-$("#felStaff").innerHTML=staffSVG(FEL_WRONG,{perRow:4,sig:"4/4"});markHeads("#felStaff");
-$("#felCorrectStaff").innerHTML=staffSVG(FEL_CORRECT,{perRow:4,sig:"4/4"});markHeads("#felCorrectStaff");
-const wrongIdx=new Set();FEL_WRONG.flat().forEach((n,i)=>{
- const c=FEL_CORRECT.flat()[i];if(n[0]!==c[0])wrongIdx.add(i);});
+let felSong=0,wrongIdx=new Set();
 const guessed=new Set();
+function renderFel(){
+ const s=FEL_SONGS[felSong];
+ $("#felStaff").innerHTML=staffSVG(s.wrong,{perRow:4,sig:"4/4"});markHeads("#felStaff");
+ $("#felCorrectStaff").innerHTML=staffSVG(s.correct,{perRow:4,sig:"4/4"});markHeads("#felCorrectStaff");
+ wrongIdx=new Set();s.wrong.flat().forEach((n,i)=>{
+  if(n[0]!==s.correct.flat()[i][0])wrongIdx.add(i);});
+ guessed.clear();
+ $("#felAnswer").classList.remove("shown");
+ $("#felVerdict").textContent="";
+ $("#felAnswerTitle").innerHTML="Det är <b>"+s.name+"</b>! Så här ska den låta:";
+ $$("#felPicker button").forEach((b,j)=>b.classList.toggle("active",j===felSong));
+}
+renderFel();
+$("#felPicker").addEventListener("click",e=>{
+ const b=e.target.closest("[data-song]");if(!b)return;
+ stopPlayback();felSong=+b.dataset.song;renderFel();});
 $("#felStaff").addEventListener("click",e=>{
  const g=e.target.closest(".noteHit");if(!g)return;
  const i=+g.dataset.idx;tone(midiOf(g.dataset.name),0,.8,.5);
@@ -522,8 +557,8 @@ $("#felStaff").addEventListener("click",e=>{
  if(found===wrongIdx.size&&falseGuesses===0){v.textContent="🎉 Alla tre felen hittade – bra öron!";v.style.color="var(--good)";}
  else{v.textContent="Ni har markerat "+guessed.size+" noter. Det finns "+wrongIdx.size+" fel att hitta …";v.style.color="var(--muted)";}
 });
-$("#felPlayWrong").addEventListener("click",()=>playMelody(FEL_WRONG,104,i=>highlight("#felStaff",i)));
-$("#felPlayCorrect").addEventListener("click",()=>playMelody(FEL_CORRECT,104,i=>highlight("#felCorrectStaff",i)));
+$("#felPlayWrong").addEventListener("click",()=>playMelody(FEL_SONGS[felSong].wrong,104,i=>highlight("#felStaff",i)));
+$("#felPlayCorrect").addEventListener("click",()=>playMelody(FEL_SONGS[felSong].correct,104,i=>highlight("#felCorrectStaff",i)));
 $("#felReveal").addEventListener("click",()=>{
  $("#felAnswer").classList.add("shown");
  $$("#felStaff .noteHit .noteHead").forEach((h,i)=>{
