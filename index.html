@@ -12,7 +12,8 @@
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 background:linear-gradient(160deg,#eef0ff 0%,#f6f7fb 45%,#fdeef5 100%);color:var(--ink);min-height:100vh}
 header{padding:22px 20px 4px;text-align:center}
-header h1{margin:0;font-size:clamp(34px,5.5vw,56px);letter-spacing:-.02em}
+header h1{margin:0;font-size:clamp(34px,5.5vw,56px);letter-spacing:-.02em;cursor:pointer;transition:opacity .15s}
+header h1:hover{opacity:.82}
 .grad{background:linear-gradient(90deg,var(--accent),var(--pink),var(--warm));
 -webkit-background-clip:text;background-clip:text;color:transparent}
 header p{color:var(--muted);margin:6px auto 0;font-size:clamp(15px,2vw,19px)}
@@ -84,7 +85,7 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 </head>
 <body>
 <header>
-<h1>Musikens <span class="grad">språk</span> – genomgångar</h1>
+<h1 id="homeTitle" title="Till första genomgången">Musikens <span class="grad">språk</span> – genomgångar</h1>
 <p>Noter, pauser och takt – steg för steg på tavlan.</p>
 </header>
 <nav id="menu" aria-label="Genomgångar"></nav>
@@ -585,6 +586,7 @@ function revealNext(){
  return false;
 }
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-slide]");if(b)showSlide(+b.dataset.slide);});
+$("#homeTitle").addEventListener("click",()=>showSlide(0));
 $("#nextBtn").addEventListener("click",()=>showSlide(cur+1));
 $("#prevBtn").addEventListener("click",()=>showSlide(cur-1));
 $("#revealBtn").addEventListener("click",()=>{if(!revealNext())showSlide(cur+1);});
