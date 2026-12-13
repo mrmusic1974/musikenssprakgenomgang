@@ -41,6 +41,8 @@ border:2px solid var(--line);border-radius:16px;margin:14px 0;background:#fbfbfe
 button.play{font:inherit;cursor:pointer;border:none;border-radius:999px;padding:13px 26px;font-weight:800;
 font-size:18px;color:#fff;background:linear-gradient(90deg,var(--accent),var(--pink));transition:filter .15s}
 button.play:hover{filter:brightness(1.1)}
+button.play:disabled{opacity:.45;cursor:default;filter:grayscale(.35)}
+button.play:disabled:hover{filter:grayscale(.35)}
 button.ghost{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:999px;
 padding:11px 22px;font-weight:800;font-size:17px;color:var(--ink)}
 button.ghost:hover{border-color:var(--accent);color:var(--accent)}
@@ -300,17 +302,33 @@ function playRhythm(beats,bpm){
  const ac=audio(),spb=60/(bpm||92),t0=ac.currentTime+.06;
  for(let i=0;i<4;i++)click(t0+i*spb,i===0);
  tone(72,t0,beats*spb*.96,.45);}
-/* Spela melodi (takter) med markering via callback(index) */
-let playTimers=[];
-function stopPlayback(){playTimers.forEach(clearTimeout);playTimers=[];}
-function playMelody(bars,bpm,onNote,onDone){
- stopPlayback();const ac=audio(),spb=60/bpm;let t=ac.currentTime+.08,idx=0,elapsed=80;
+/* Spela melodi (takter) med markering via callback(index).
+   Uppspelningslås: medan en melodi spelas är alla melodispela-knappar
+   avstängda, så upprepade klick inte staplar uppspelningar på varandra.
+   Korta enstaka ljud (en not, piano, rytmrad, rebus) låser inte. */
+let playTimers=[],playing=false,playingBtn=null;
+function melodyButtons(){return $$("#bjornPlay,#felPlayWrong,#felPlayCorrect,[data-sig]");}
+function setPlayLock(btn){
+ playing=true;playingBtn=btn||null;
+ melodyButtons().forEach(b=>{if(!b.dataset.label)b.dataset.label=b.textContent;b.disabled=true;});
+ if(playingBtn)playingBtn.textContent="▶ Spelar …";
+}
+function clearPlayLock(){
+ playing=false;playingBtn=null;
+ melodyButtons().forEach(b=>{b.disabled=false;if(b.dataset.label)b.textContent=b.dataset.label;});
+}
+function stopPlayback(){playTimers.forEach(clearTimeout);playTimers=[];
+ if(playing)clearPlayLock();}
+function playMelody(bars,bpm,onNote,onDone,btn){
+ if(playing)return; /* redan igång – ignorera klicket tills melodin spelat klart */
+ const ac=audio(),spb=60/bpm;let t=ac.currentTime+.08,idx=0,elapsed=80;
+ setPlayLock(btn);
  bars.flat().forEach(([n,b])=>{
   tone(midiOf(n),t,b*spb*.94,.5);
   const i=idx++,ms=elapsed;
   playTimers.push(setTimeout(()=>onNote&&onNote(i),ms));
   t+=b*spb;elapsed+=b*spb*1000;});
- playTimers.push(setTimeout(()=>{onNote&&onNote(-1);onDone&&onDone();},elapsed+150));}
+ playTimers.push(setTimeout(()=>{onNote&&onNote(-1);clearPlayLock();onDone&&onDone();},elapsed+150));}
 /* ---- Symboler (samma ritning som Nottränaren) ---- */
 function symbolSVG(id,w,dotted){
  const ink="#1e2433",accent="#6c5ce7";let inner="";
@@ -388,7 +406,7 @@ $("#sigGrid").innerHTML=SIGS.map((s,i)=>
  '<button class="play" data-sig="'+i+'">▶ Spela takten</button></div>').join("");
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-sig]");if(!b)return;
- playMelody([SIGS[+b.dataset.sig].notes],100,i=>highlight("#sigStaff"+b.dataset.sig,i));
+ playMelody([SIGS[+b.dataset.sig].notes],100,i=>highlight("#sigStaff"+b.dataset.sig,i),null,b);
 });
 /* Taktmatte-byggare */
 (function(){
@@ -521,8 +539,8 @@ $("#namePiano").addEventListener("click",e=>{
 /* ---- Björnen sover ---- */
 $("#bjornStaff").innerHTML=staffSVG(BJORN,{perRow:4,sig:"4/4"});markHeads("#bjornStaff");
 $("#bjornTempo").addEventListener("input",e=>$("#bjornBpm").textContent=e.target.value);
-$("#bjornPlay").addEventListener("click",()=>{
- playMelody(BJORN,+$("#bjornTempo").value,i=>highlight("#bjornStaff",i));});
+$("#bjornPlay").addEventListener("click",e=>{
+ playMelody(BJORN,+$("#bjornTempo").value,i=>highlight("#bjornStaff",i),null,e.currentTarget);});
 $("#bjornStaff").addEventListener("click",e=>{
  const g=e.target.closest(".noteHit");if(g)tone(midiOf(g.dataset.name),0,.8,.5);});
 
@@ -557,8 +575,8 @@ $("#felStaff").addEventListener("click",e=>{
  if(found===wrongIdx.size&&falseGuesses===0){v.textContent="🎉 Alla tre felen hittade – bra öron!";v.style.color="var(--good)";}
  else{v.textContent="Ni har markerat "+guessed.size+" noter. Det finns "+wrongIdx.size+" fel att hitta …";v.style.color="var(--muted)";}
 });
-$("#felPlayWrong").addEventListener("click",()=>playMelody(FEL_SONGS[felSong].wrong,104,i=>highlight("#felStaff",i)));
-$("#felPlayCorrect").addEventListener("click",()=>playMelody(FEL_SONGS[felSong].correct,104,i=>highlight("#felCorrectStaff",i)));
+$("#felPlayWrong").addEventListener("click",e=>playMelody(FEL_SONGS[felSong].wrong,104,i=>highlight("#felStaff",i),null,e.currentTarget));
+$("#felPlayCorrect").addEventListener("click",e=>playMelody(FEL_SONGS[felSong].correct,104,i=>highlight("#felCorrectStaff",i),null,e.currentTarget));
 $("#felReveal").addEventListener("click",()=>{
  $("#felAnswer").classList.add("shown");
  $$("#felStaff .noteHit .noteHead").forEach((h,i)=>{
