@@ -82,13 +82,32 @@ footer .navBtns{display:flex;gap:10px}
 .keysHint{color:var(--muted);font-size:15px;text-align:center;padding-bottom:26px}
 kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 8px;font-family:inherit;font-weight:700}
 .verdict{font-size:clamp(20px,2.8vw,29px);font-weight:800;text-align:center;min-height:40px;margin:10px 0}
+.bigSymbol{font-size:clamp(44px,7vw,72px);font-weight:800;line-height:1;color:var(--accent);min-width:90px;text-align:center}
+.formula{font-size:clamp(26px,4vw,42px);font-weight:800;text-align:center;margin:14px 0 4px}
+.formulaSub{text-align:center;color:var(--muted);font-size:clamp(17px,2.4vw,23px);font-weight:700;margin:0 0 8px}
+.cakeRow{display:flex;gap:clamp(12px,3vw,34px);flex-wrap:wrap;justify-content:center;margin:14px 0}
+.cakeCard{text-align:center;font-weight:800;font-size:clamp(17px,2.4vw,23px)}
+.cakeCard .sub{color:var(--pink);font-size:clamp(15px,2vw,20px)}
+.beatDots{display:flex;gap:16px;justify-content:center;margin:16px 0}
+.beatDot{width:34px;height:34px;border-radius:50%;background:var(--line);transition:all .08s}
+.beatDot.on{background:var(--pink);transform:scale(1.25)}
+.beatDot.on.first{background:var(--accent)}
+.dynRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:16px 0}
+.dynBtn{font-family:Georgia,serif;font-style:italic;font-weight:800}
+.symbolCard{cursor:pointer}
+.symbolCard .symBig{font-size:clamp(40px,6vw,64px);font-weight:800;color:var(--accent);min-height:84px;display:flex;align-items:center;justify-content:center}
+.symbolCard .symAnswer{opacity:0;transition:opacity .3s}
+.symbolCard.revealed .symAnswer{opacity:1}
+.symbolCard .symHint{color:var(--muted);font-size:15px}
+.symbolCard.revealed .symHint{display:none}
+.volta{display:inline-block;border-top:4px solid var(--accent);padding:2px 14px 0;margin:0 6px;font-size:34px}
 @media(max-width:640px){.bigRow .name{min-width:150px}}
 </style>
 </head>
 <body>
 <header>
 <h1 id="homeTitle" title="Till första genomgången">Musikens <span class="grad">språk</span> – genomgångar</h1>
-<p>Noter, pauser och takt – steg för steg på tavlan.</p>
+<p>Noter, ackord och begrepp – steg för steg på tavlan.</p>
 </header>
 <nav id="menu" aria-label="Genomgångar"></nav>
 <main id="slides">
@@ -102,6 +121,11 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 <h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:30px">Halveringsträdet</h2>
 <p class="lead">Varje not kan delas i <b>två lika delar</b> – om och om igen.</p>
 <div class="tree" id="tree"></div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:30px">Tårtan 🎂</h2>
+<p class="lead">Tänk dig en tårta! En <b>helnot</b> är hela tårtan, en <b>halvnot</b> är halva tårtan, en <b>fjärdedelsnot</b> är en fjärdedel och en <b>åttondelsnot</b> är en liten åttondel. Hur många åttondelar går det på en hel tårta?</p>
+<div class="cakeRow" id="cakeRow"></div>
 </div>
 </section>
 
@@ -200,6 +224,135 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 </div>
 </section>
 
+<!-- 9 FÖRTECKEN (visas som nr 2) -->
+<section class="slide" data-title="2 · Förtecken">
+<h2>Förtecken ♯ ♭</h2>
+<p class="lead">De vita tangenterna räcker inte till alla toner. Med <b>förtecken</b> flyttar vi en ton ett <b>halvtonsteg</b> – till närmaste tangent, oftast en svart.</p>
+<div class="step bigRow"><div class="bigSymbol">♯</div>
+<div><div class="name">Kors</div>
+<p class="lead" style="margin:6px 0 0">Kors <b>höjer</b> tonen ett halvtonsteg. F blir <b>F♯</b> – den svarta tangenten till höger om F.</p></div></div>
+<div class="step bigRow"><div class="bigSymbol">♭</div>
+<div><div class="name">B</div>
+<p class="lead" style="margin:6px 0 0">B <b>sänker</b> tonen ett halvtonsteg. B blir <b>B♭</b> – den svarta tangenten till vänster om B.</p></div></div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Prova på pianot 🎹</h2>
+<p class="lead">Klicka på en knapp och hör tonen flytta sig ett halvtonsteg. Du kan också klicka direkt på tangenterna.</p>
+<div class="controls" id="accButtons">
+<button class="ghost" data-acc="F#4">F → F♯</button>
+<button class="ghost" data-acc="C#4">C → C♯</button>
+<button class="ghost" data-acc="Bb4">B → B♭</button>
+<button class="ghost" data-acc="Eb4">E → E♭</button>
+</div>
+<div class="staffWrap" id="accPiano"></div>
+<div class="verdict" id="accVerdict"></div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Så skrivs de i notsystemet</h2>
+<p class="lead">Förtecknet står <b>framför</b> noten, på samma linje eller i samma mellanrum. Namnet får ändelsen <b>-iss</b> vid kors och <b>-ess</b> vid b: F♯ heter <b>Fiss</b>, C♯ heter <b>Ciss</b>, E♭ heter <b>Ess</b> och A♭ heter <b>Ass</b>. Undantaget är B♭, som vi skriver just <b>B♭</b> så att B får vara B.</p>
+<div class="staffWrap" id="accStaff"></div>
+<p class="hint">Klicka på noterna och lyssna!</p>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Vad heter tonerna? 🤔</h2>
+<p class="lead">Ropa namnen högt tillsammans – sen avslöjar vi!</p>
+<div class="staffWrap" id="accQuizStaff"></div>
+<div class="controls"><button class="play" id="accQuizReveal">Visa svar</button></div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Fasta och tillfälliga förtecken</h2>
+<p class="lead"><b>Tillfälliga förtecken</b> står framför en enstaka not och gäller resten av takten. <b>Fasta förtecken</b> står direkt efter klaven, gäller hela låten och berättar vilken <b>tonart</b> vi spelar i. Här är G-dur med ett fast kors – alla F blir automatiskt F♯:</p>
+<div class="staffWrap" id="keySigStaff"></div>
+<p class="hint">Ser du korset efter klaven? Det sitter på F-linjen, längst upp.</p>
+</div>
+</section>
+
+<!-- 10 ACKORD (visas efter Taktarter) -->
+<section class="slide" data-title="7 · Ackord">
+<h2>Ackord – tre toner tillsammans 🎸</h2>
+<p class="lead">Ett <b>ackord</b> är flera toner som låter samtidigt. Den vanligaste sorten är <b>treklangen</b>: tre toner som byggs från en <b>grundton</b>. Om ackordet låter ljust eller mörkt beror på mittentonen!</p>
+<div class="step">
+<div class="sigGrid">
+<div class="sigCard"><h3>Dur ☀️</h3><p>Grundton <b>+ 4 halvtoner</b> + 3 halvtoner.<br>Låter ljust och glatt.</p></div>
+<div class="sigCard"><h3>Moll 🌧️</h3><p>Grundton <b>+ 3 halvtoner</b> + 4 halvtoner.<br>Låter mörkare och sorgsnare.</p></div>
+</div>
+<p class="lead">Räkna halvtoner på pianot: varje tangent, svart som vit, är ett halvtonsteg. Bara mittentonen flyttar sig mellan dur och moll!</p>
+</div>
+<div class="step shown">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Bygg ett ackord!</h2>
+<p class="lead">Välj grundton och dur eller moll. Samma ackord hittar du i <b>Kvintcirkeln</b> och i <b>Hur tar jag ackordet?</b> – där ser du hur du tar det på gitarr, piano och ukulele.</p>
+<div class="controls" id="chordRoots">
+<button class="ghost" data-root="C">C</button>
+<button class="ghost" data-root="D">D</button>
+<button class="ghost" data-root="E">E</button>
+<button class="ghost" data-root="F">F</button>
+<button class="ghost" data-root="G">G</button>
+<button class="ghost" data-root="A">A</button>
+</div>
+<div class="controls" id="chordQuality">
+<button class="ghost" data-quality="dur">Dur ☀️</button>
+<button class="ghost" data-quality="moll">Moll 🌧️</button>
+<button class="play" id="chordPlay">▶ Spela ackordet</button>
+</div>
+<div class="formula" id="chordFormula"></div>
+<p class="formulaSub" id="chordFormulaSub"></p>
+<div class="staffWrap" id="chordPiano"></div>
+</div>
+</section>
+
+<!-- 11 BEGREPP (visas sist) -->
+<section class="slide" data-title="11 · Begrepp">
+<h2>Begrepp att kunna 💬</h2>
+<p class="lead">Musiker har ett eget språk. Här är orden du behöver för att prata om musik – och för att förstå vad som står i noterna.</p>
+<div class="step shown">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Puls, rytm och tempo</h2>
+<p class="lead"><b>Pulsen</b> är musikens hjärtslag – jämna slag som du kan klappa till. <b>Rytmen</b> är mönstret av långa och korta toner ovanpå pulsen. <b>Tempots</b> hastighet mäts i <b>BPM</b> (beats per minute = slag per minut).</p>
+<div class="beatDots" id="beatDots"><span class="beatDot"></span><span class="beatDot"></span><span class="beatDot"></span><span class="beatDot"></span></div>
+<div class="controls">
+<button class="play" id="metroBtn">▶ Starta metronomen</button>
+<label>Tempo <input type="range" id="metroTempo" min="40" max="180" value="100"> <span id="metroBpm">100</span> BPM</label>
+</div>
+<p class="hint">Klappa pulsen tillsammans – ändra tempot och känn skillnaden!</p>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Dynamik – starkt och svagt</h2>
+<p class="lead">Dynamik betyder hur <b>starkt eller svagt</b> vi spelar. Klicka på tecknen och hör skillnaden! <b>&lt;</b> betyder crescendo (starkare och starkare), <b>&gt;</b> diminuendo (svagare och svagare) och <b>ritardando</b> att tempot saktar in.</p>
+<div class="dynRow" id="dynRow">
+<button class="ghost dynBtn" data-vol="0.06" data-dyn="pp – pianissimo, jättesvagt" style="font-size:22px">pp</button>
+<button class="ghost dynBtn" data-vol="0.14" data-dyn="p – piano, svagt" style="font-size:26px">p</button>
+<button class="ghost dynBtn" data-vol="0.24" data-dyn="mp – mezzopiano, ganska svagt" style="font-size:30px">mp</button>
+<button class="ghost dynBtn" data-vol="0.36" data-dyn="mf – mezzoforte, ganska starkt" style="font-size:34px">mf</button>
+<button class="ghost dynBtn" data-vol="0.5" data-dyn="f – forte, starkt" style="font-size:38px">f</button>
+<button class="ghost dynBtn" data-vol="0.65" data-dyn="ff – fortissimo, jättestarkt" style="font-size:42px">ff</button>
+</div>
+<div class="verdict" id="dynVerdict"></div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Låtens formdelar</h2>
+<p class="lead">En låt byggs av delar, ungefär som kapitel i en bok:</p>
+<div class="sigGrid">
+<div class="sigCard"><h3>Intro</h3><p>Starten som sätter stämningen, innan sången börjar.</p></div>
+<div class="sigCard"><h3>Vers</h3><p>Berättelsen – texten ändras för varje vers.</p></div>
+<div class="sigCard"><h3>Brygga</h3><p>Bygger upp spänning på vägen mot refrängen.</p></div>
+<div class="sigCard"><h3>Refräng</h3><p>Den del alla minns och sjunger med i!</p></div>
+<div class="sigCard"><h3>Stick</h3><p>Ett avbrott med något nytt, ofta efter andra refrängen.</p></div>
+<div class="sigCard"><h3>Solo &amp; outro</h3><p>Solot låter ett instrument glänsa. Outrot avslutar låten.</p></div>
+</div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Fraser och perioder</h2>
+<p class="lead">En <b>fras</b> är som en mening i musiken. Två fraser som hör ihop – fråga och svar – bildar en <b>period</b>, ofta 4 eller 8 takter. I Blinka lilla stjärna:</p>
+<div class="sigGrid">
+<div class="sigCard"><h3>Fras 1 ❓</h3><p>”Blinka lilla stjärna där” – frågan.</p></div>
+<div class="sigCard"><h3>Fras 2 ❗</h3><p>”Hur jag undrar var du är” – svaret. Tillsammans: en period på 4 takter.</p></div>
+</div>
+</div>
+<div class="step">
+<h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Musiksymboler – gissa! 🃏</h2>
+<p class="lead">Vad betyder symbolerna? Ropa gissningar och klicka på korten för facit.</p>
+<div class="sigGrid" id="symbolGrid"></div>
+</div>
+</section>
+
 </main>
 <footer>
 <div class="navBtns"><button class="ghost" id="prevBtn">← Föregående</button></div>
@@ -274,9 +427,10 @@ const REBUSES=[
  {parts:[["L",0],["A",1],["C",1],["K",0],["A",1]],answer:"LACKA"}];
 /*DATA-END*/
 const NOTE_MIDI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-function midiOf(n){const m=/^([A-G])(\d)$/.exec(n);return 12*(+m[2]+1)+NOTE_MIDI[m[1]];}
-function stepOf(n){ /* diatonic steps above C4 */
- const order="CDEFGAB",m=/^([A-G])(\d)$/.exec(n);
+function midiOf(n){const m=/^([A-G])(#|b)?(\d)$/.exec(n);
+ return 12*(+m[3]+1)+NOTE_MIDI[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);}
+function stepOf(n){ /* diatonic steps above C4 (förtecken ändrar inte linjen) */
+ const order="CDEFGAB",m=/^([A-G])(?:#|b)?(\d)$/.exec(n);
  return (+m[2]-4)*7+order.indexOf(m[1]);}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
@@ -318,7 +472,8 @@ function clearPlayLock(){
  melodyButtons().forEach(b=>{b.disabled=false;if(b.dataset.label)b.textContent=b.dataset.label;});
 }
 function stopPlayback(){playTimers.forEach(clearTimeout);playTimers=[];
- if(playing)clearPlayLock();}
+ if(playing)clearPlayLock();
+ if(typeof stopMetronome==="function")stopMetronome();}
 function playMelody(bars,bpm,onNote,onDone,btn){
  if(playing)return; /* redan igång – ignorera klicket tills melodin spelat klart */
  const ac=audio(),spb=60/bpm;let t=ac.currentTime+.08,idx=0,elapsed=80;
@@ -377,6 +532,21 @@ document.addEventListener("click",e=>{
   '<div class="treeRow">'+symbolSVG(id,64).repeat(n)+
   '<span class="treeLabel">'+label+' = 4 pulsslag</span></div>').join("");
 })();
+
+/* Tårtmetafor: notvärden som tårtdelar */
+function cakeSVG(frac){
+ const r=54,cx=60,cy=60;let slice="";
+ if(frac>=1)slice='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#ef6ea0"/>';
+ else{const a=frac*2*Math.PI-Math.PI/2;
+  slice='<path d="M'+cx+' '+cy+' L'+cx+' '+(cy-r)+' A'+r+' '+r+' 0 0 1 '+
+   (cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)+' Z" fill="#ef6ea0"/>';}
+ return '<svg viewBox="0 0 120 120" width="120" role="img"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+
+  '" fill="#fff" stroke="#c9cede" stroke-width="3"/>'+slice+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#6c5ce7"/></svg>';
+}
+$("#cakeRow").innerHTML=[["Helnot",1,"hel tårta"],["Halvnot",.5,"halv tårta"],
+ ["Fjärdedelsnot",.25,"en fjärdedel"],["Åttondelsnot",.125,"en åttondel"]]
+ .map(([name,frac,sub])=>'<div class="cakeCard">'+cakeSVG(frac)+'<div>'+name+'</div><div class="sub">'+sub+'</div></div>').join("");
 
 /* ---- Punkterade noter: klickbar demo ---- */
 (function(){
@@ -444,12 +614,16 @@ function staffSVG(bars,opts){
  const rows=[];for(let i=0;i<bars.length;i+=perRow)rows.push(bars.slice(i,i+perRow));
  let idx=0,s='<svg viewBox="0 0 '+W+' '+(rows.length*rowH+16)+'" width="'+W+'">';
  rows.forEach((rowBars,r)=>{
-  const topY=52+r*rowH,bottomY=topY+4*lineGap,x0=110,x1=W-30;
+  const topY=52+r*rowH,bottomY=topY+4*lineGap,x0=(opts.keySig&&r===0)?160:110,x1=W-30;
   for(let i=0;i<5;i++){const y=topY+i*lineGap,g=i===3;
    s+='<line x1="24" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="'+(g?"#f3b8d0":"#9aa3b8")+'" stroke-width="'+(g?3:2)+'"/>';}
   /* Klaven är ritad för staffhöjd 80 med G-linjen på y=130; skala 1.1 (88/80)
      och förskjut så att spiralens mitt hamnar exakt på G-linjen (topY+3*lineGap). */
   s+='<g transform="translate(6,'+(topY-77)+') scale(1.1)">'+CLEF+'</g>';
+  if(opts.keySig&&r===0){const KS={"F#":10,"C#":7,"Bb":6,"Eb":9};
+   opts.keySig.forEach((k,ki)=>{
+    s+='<text x="'+(104+ki*28)+'" y="'+(bottomY-(KS[k]-2)*(lineGap/2)+12)+
+     '" font-size="40" font-weight="800" fill="#1e2433" text-anchor="middle">'+(k[1]==="#"?"♯":"♭")+'</text>';});}
   if(opts.sig&&r===0)s+='<text x="96" y="'+(topY+34)+'" font-family="Georgia,serif" font-size="42" font-weight="800" fill="#6c5ce7" text-anchor="middle">'+opts.sig.split("/")[0]+'</text>'+
    '<text x="96" y="'+(topY+78)+'" font-family="Georgia,serif" font-size="42" font-weight="800" fill="#6c5ce7" text-anchor="middle">'+opts.sig.split("/")[1]+'</text>';
   const barW=(x1-x0)/rowBars.length;
@@ -468,12 +642,14 @@ function staffSVG(bars,opts){
      s+='<line x1="'+(x-24)+'" y1="'+(bottomY-(ls-2)*lineGap/2)+'" x2="'+(x+24)+'" y2="'+(bottomY-(ls-2)*lineGap/2)+'" stroke="#1e2433" stroke-width="2.4"/>';
     for(let ls=12;ls<=14;ls+=2)if(step>=ls)
      s+='<line x1="'+(x-24)+'" y1="'+(bottomY-(ls-2)*lineGap/2)+'" x2="'+(x+24)+'" y2="'+(bottomY-(ls-2)*lineGap/2)+'" stroke="#1e2433" stroke-width="2.4"/>';
+    const acc=/^[A-G](#|b)/.exec(name);
+    if(acc)s+='<text x="'+(x-36)+'" y="'+(y+12)+'" font-size="38" font-weight="800" fill="#1e2433" text-anchor="middle">'+(acc[1]==="#"?"♯":"♭")+'</text>';
     const down=step>=6,hollow=beats>=2;
     if(beats<4){const sx=down?x-13:x+13,sy=down?y+62:y-62;
      s+='<line x1="'+sx+'" y1="'+y+'" x2="'+sx+'" y2="'+sy+'" stroke="#1e2433" stroke-width="3.2"/>';
      if(beats===0.5)s+='<path d="M'+sx+' '+sy+' C'+(sx+(down?-14:14))+' '+(sy+(down?-4:4))+' '+(sx+(down?-16:16))+' '+(sy+(down?-20:20))+' '+(sx+(down?-8:8))+' '+(sy+(down?-34:34))+' C'+(sx+(down?-10:10))+' '+(sy+(down?-22:22))+' '+(sx+(down?-5:5))+' '+(sy+(down?-14:14))+' '+sx+' '+(sy+(down?-12:12))+' Z" fill="#6c5ce7"/>';}
     s+='<ellipse class="noteHead" cx="'+x+'" cy="'+y+'" rx="15" ry="10.5" transform="rotate(-16 '+x+' '+y+')" fill="'+(hollow?"#fff":"#1e2433")+'" stroke="#1e2433" stroke-width="2.6"/>';
-    if(opts.labels)s+='<text class="noteLabel" x="'+x+'" y="'+(bottomY+64)+'" text-anchor="middle" font-size="30" font-weight="800" fill="#6c5ce7">'+name[0]+'</text>';
+    if(opts.labels)s+='<text class="noteLabel" x="'+x+'" y="'+(bottomY+64)+'" text-anchor="middle" font-size="30" font-weight="800" fill="#6c5ce7">'+name.replace("#","♯").replace("b","♭").replace(/\d/,"")+'</text>';
     s+='</g>';pos+=beats;});
    const isLast=r===rows.length-1&&bi===rowBars.length-1;
    s+='<line x1="'+(bx+barW)+'" y1="'+topY+'" x2="'+(bx+barW)+'" y2="'+bottomY+'" stroke="#1e2433" stroke-width="'+(isLast?2:3)+'"/>';
@@ -633,12 +809,153 @@ $$("#rebusRow .rebus").forEach(card=>card.addEventListener("click",()=>{
 $("#emptyStaff").innerHTML=staffSVG([[["C4",4]],[["C4",4]]],{perRow:2})
  .replace(/<g class="noteHit"[\s\S]*?<\/g>/g,"");
 
+
+/* ---- Förtecken ---- */
+/*ACC-DATA-START*/
+const ACC_NAMES={"F#":"Fiss","C#":"Ciss","G#":"Giss","D#":"Diss","A#":"Aiss",
+ "Bb":"B♭","Eb":"Ess","Ab":"Ass","Db":"Dess","Gb":"Gess"};
+function accidentalName(n){const m=/^([A-G][#b])/.exec(n);return m?ACC_NAMES[m[1]]:n[0];}
+/*ACC-DATA-END*/
+function paintPiano(sel,marks){
+ $$(sel+" .pianoKey").forEach(k=>{
+  const m=+k.dataset.midi,black=[1,3,6,8,10].includes(m%12);
+  k.setAttribute("fill",marks[m]||(black?"#232838":"#fff"));});
+}
+$("#accPiano").innerHTML=pianoSVG();
+$("#accPiano").addEventListener("click",e=>{
+ const k=e.target.closest(".pianoKey");if(!k)return;
+ const midi=+k.dataset.midi;tone(midi,0,.9,.5);
+ const marks={};marks[midi]="#ef6ea0";paintPiano("#accPiano",marks);});
+const ACC_TEXT={"F#4":"F → F♯ (Fiss): ett halvtonsteg upp, till den svarta tangenten.",
+ "C#4":"C → C♯ (Ciss): ett halvtonsteg upp, till den svarta tangenten.",
+ "Bb4":"B → B♭: ett halvtonsteg ner, till den svarta tangenten.",
+ "Eb4":"E → E♭ (Ess): ett halvtonsteg ner, till den svarta tangenten."};
+$("#accButtons").addEventListener("click",e=>{
+ const b=e.target.closest("[data-acc]");if(!b)return;
+ const name=b.dataset.acc,base=midiOf(name[0]+name.slice(-1)),alt=midiOf(name);
+ let marks={};marks[base]="#f3b8d0";paintPiano("#accPiano",marks);tone(base,0,.8,.5);
+ $("#accVerdict").textContent=name[0]+" …";
+ setTimeout(()=>{marks={};marks[alt]="#ef6ea0";paintPiano("#accPiano",marks);
+  tone(alt,0,1,.5);$("#accVerdict").textContent=ACC_TEXT[name];},700);});
+$("#accStaff").innerHTML=staffSVG([[["F#4",1],["G#4",1],["Bb4",1],["Eb4",1]]],{perRow:1,labels:true});
+markHeads("#accStaff");
+$("#accStaff").addEventListener("click",e=>{
+ const g=e.target.closest(".noteHit");if(g)tone(midiOf(g.dataset.name),0,.8,.5);});
+$("#accQuizStaff").innerHTML=staffSVG([[["D#4",1],["Ab4",1],["C#5",1],["Bb4",1]]],{perRow:1,labels:true});
+markHeads("#accQuizStaff");
+$$("#accQuizStaff .noteLabel").forEach(l=>l.style.opacity=0);
+let accQuizShown=false;
+$("#accQuizReveal").addEventListener("click",e=>{
+ accQuizShown=!accQuizShown;
+ $$("#accQuizStaff .noteLabel").forEach(l=>l.style.opacity=accQuizShown?1:0);
+ e.currentTarget.textContent=accQuizShown?"Dölj svar":"Visa svar";
+ if(accQuizShown){const ac=audio();let t=ac.currentTime+.05;
+  ["D#4","Ab4","C#5","Bb4"].forEach(n=>{tone(midiOf(n),t,.6,.45);t+=.45;});}});
+$("#accQuizStaff").addEventListener("click",e=>{
+ const g=e.target.closest(".noteHit");if(g)tone(midiOf(g.dataset.name),0,.8,.5);});
+$("#keySigStaff").innerHTML=staffSVG([[["F4",1],["G4",1],["A4",1],["B4",1]]],{perRow:1,keySig:["F#"],labels:true});
+markHeads("#keySigStaff");
+$("#keySigStaff").addEventListener("click",e=>{
+ const g=e.target.closest(".noteHit");if(!g)return;
+ /* I G-dur låter F som F♯ tack vare det fasta korset. */
+ tone(g.dataset.name==="F4"?midiOf("F#4"):midiOf(g.dataset.name),0,.8,.5);});
+
+/* ---- Ackord ---- */
+/*CHORD-DATA-START*/
+const CHORD_ROOTS={C:60,D:62,E:64,F:65,G:67,A:69};
+const CHORD_SPELLINGS={
+ C:{dur:["C","E","G"],moll:["C","E♭","G"]},
+ D:{dur:["D","F♯","A"],moll:["D","F","A"]},
+ E:{dur:["E","G♯","B"],moll:["E","G","B"]},
+ F:{dur:["F","A","C"],moll:["F","A♭","C"]},
+ G:{dur:["G","B","D"],moll:["G","B♭","D"]},
+ A:{dur:["A","C♯","E"],moll:["A","C","E"]}};
+function chordTones(root,quality){
+ const r=CHORD_ROOTS[root];
+ return [r,r+(quality==="dur"?4:3),r+7];}
+/*CHORD-DATA-END*/
+$("#chordPiano").innerHTML=pianoSVG();
+let chordRoot="C",chordQuality="dur";
+function renderChord(play){
+ const tones=chordTones(chordRoot,chordQuality),
+       names=CHORD_SPELLINGS[chordRoot][chordQuality],
+       marks={};
+ tones.forEach((m,i)=>marks[m]=i===0?"#ef6ea0":"#6c5ce7");
+ paintPiano("#chordPiano",marks);
+ $("#chordFormula").textContent=chordRoot+(chordQuality==="dur"?"-dur":"-moll")+
+  " = "+names.join(" + ");
+ $("#chordFormulaSub").textContent="Grundton "+names[0]+", +"+
+  (chordQuality==="dur"?"4":"3")+" halvtoner till "+names[1]+", +"+
+  (chordQuality==="dur"?"3":"4")+" till "+names[2]+".";
+ $$("#chordRoots button").forEach(b=>b.classList.toggle("active",b.dataset.root===chordRoot));
+ $$("#chordQuality [data-quality]").forEach(b=>b.classList.toggle("active",b.dataset.quality===chordQuality));
+ if(play){const ac=audio();let t=ac.currentTime+.05;
+  tones.forEach(m=>{tone(m,t,.7,.45);t+=.22;});
+  tones.forEach(m=>tone(m,t+.15,1.4,.4));}
+}
+$("#chordRoots").addEventListener("click",e=>{
+ const b=e.target.closest("[data-root]");if(!b)return;
+ chordRoot=b.dataset.root;renderChord(true);});
+$("#chordQuality").addEventListener("click",e=>{
+ const b=e.target.closest("[data-quality]");if(!b)return;
+ chordQuality=b.dataset.quality;renderChord(true);});
+$("#chordPlay").addEventListener("click",()=>renderChord(true));
+$("#chordPiano").addEventListener("click",e=>{
+ const k=e.target.closest(".pianoKey");if(k)tone(+k.dataset.midi,0,.9,.5);});
+renderChord(false);
+
+/* ---- Begrepp: metronom, dynamik, symboler ---- */
+let metroTimer=null,metroBeat=0;
+function metroTick(){
+ const dots=$$("#beatDots .beatDot");
+ dots.forEach((d,i)=>{d.classList.toggle("on",i===metroBeat);
+  d.classList.toggle("first",i===0&&metroBeat===0);});
+ const ac=audio();click(ac.currentTime+.02,metroBeat===0);
+ metroBeat=(metroBeat+1)%4;
+}
+function startMetronome(){
+ stopMetronome();metroBeat=0;metroTick();
+ metroTimer=setInterval(metroTick,60000/+$("#metroTempo").value);
+ $("#metroBtn").textContent="⏸ Stoppa metronomen";
+}
+function stopMetronome(){
+ if(metroTimer){clearInterval(metroTimer);metroTimer=null;}
+ $$("#beatDots .beatDot").forEach(d=>d.classList.remove("on","first"));
+ const b=$("#metroBtn");if(b)b.textContent="▶ Starta metronomen";
+}
+$("#metroBtn").addEventListener("click",()=>metroTimer?stopMetronome():startMetronome());
+$("#metroTempo").addEventListener("input",e=>{
+ $("#metroBpm").textContent=e.target.value;
+ if(metroTimer)startMetronome();});
+$("#dynRow").addEventListener("click",e=>{
+ const b=e.target.closest("[data-vol]");if(!b)return;
+ tone(67,0,1.1,+b.dataset.vol);
+ $("#dynVerdict").textContent=b.dataset.dyn;});
+const SYMBOLS=[
+ {sym:"𝄆 𝄇",name:"Repris",desc:"Spela samma del en gång till."},
+ {sym:'<span class="volta">1.</span><span class="volta">2.</span>',name:"1:a och 2:a volta",
+  desc:"Första gången tar du 1:a voltan, andra gången hoppar du till 2:a."},
+ {sym:"D.C. al Fine",name:"Da Capo al Fine",desc:"Gå tillbaka till början och spela till ordet Fine."},
+ {sym:"𝄐",name:"Fermat",desc:"Håll tonen längre än vanligt – tills dirigenten säger till."},
+ {sym:"⌒",name:"Legatobåge",desc:"Bind ihop tonerna mjukt, utan glapp emellan."},
+ {sym:"•",name:"Staccato",desc:"Spela tonen kort och studsigt."},
+ {sym:"𝄂",name:"Slutstreck",desc:"Här tar musiken slut. Tack för i dag!"}];
+$("#symbolGrid").innerHTML=SYMBOLS.map(s=>
+ '<div class="sigCard symbolCard"><div class="symBig">'+s.sym+'</div>'+
+ '<div class="symHint">Klicka för facit</div>'+
+ '<div class="symAnswer"><h3>'+s.name+'</h3><p>'+s.desc+'</p></div></div>').join("");
+$$("#symbolGrid .symbolCard").forEach(card=>card.addEventListener("click",()=>{
+ card.classList.toggle("revealed");}));
+
 /* ---- Navigation: logisk ordning ---- */
 (function(){
  const main=$("#slides"),slides=$$("section.slide");
- const order=[4,0,2,1,3,5,6,7]; /* tonnamn, värden, pauser, punkterat, taktarter, björnen, felen, rebus */
- const titles=["1 · Tonnamn i G-klav","2 · Notvärden","3 · Pauser","4 · Punkterade noter",
-               "5 · Taktarter & taktmatte","6 · Björnen sover","7 · Hitta felen","8 · Notrebus"];
+ const order=[4,8,0,2,1,3,9,5,6,7,10];
+ /* tonnamn, förtecken, värden, pauser, punkterat, taktarter, ackord,
+    björnen, felen, rebus, begrepp (DOM-ordning ≠ visningsordning) */
+ const titles=["1 · Tonnamn i G-klav","2 · Förtecken","3 · Notvärden","4 · Pauser",
+               "5 · Punkterade noter","6 · Taktarter & taktmatte","7 · Ackord",
+               "8 · Björnen sover","9 · Hitta felen","10 · Notrebus","11 · Begrepp"];
  order.forEach((oldIdx,newIdx)=>{slides[oldIdx].dataset.title=titles[newIdx];main.appendChild(slides[oldIdx]);});
 })();
 const slides=$$("section.slide");let cur=0;
