@@ -70,8 +70,7 @@ input[type=range]{width:220px;accent-color:var(--accent);height:28px}
 .rebusRow{display:flex;gap:clamp(10px,2.5vw,26px);flex-wrap:wrap;justify-content:center;margin:18px 0}
 .rebus{border:2px solid var(--line);border-radius:16px;padding:18px 22px;background:#fbfbfe;text-align:center;cursor:pointer;min-width:270px}
 .rebus:hover{border-color:var(--accent)}
-.rebus .letters{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:.18em}
-.rebus .letters .given{color:var(--muted)}
+.rebus svg{max-width:100%;height:auto;display:block;margin:0 auto}
 .rebus .answer{font-size:clamp(24px,3.4vw,36px);font-weight:800;color:var(--good);min-height:46px;margin-top:8px}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 34px;display:flex;justify-content:space-between;
 align-items:center;gap:12px;flex-wrap:wrap}
@@ -185,7 +184,7 @@ kbd{background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;borde
 <!-- 8 NOTREBUS -->
 <section class="slide" data-title="8 · Notrebus">
 <h2>Notrebus 🧩</h2>
-<p class="lead">Tonerna heter A B C D E F G – så de kan gömma sig i ord! <b>Vilka ord gömmer sig i noterna?</b> Klicka för att avslöja.</p>
+<p class="lead">Tonerna heter A B C D E F G – så de kan gömma sig i ord! <b>Läs noterna på linjerna – vilka ord gömmer sig?</b> Klicka för att avslöja.</p>
 <div class="rebusRow" id="rebusRow"></div>
 <div class="step">
 <h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:26px">Gör egna notrebusar!</h2>
@@ -539,10 +538,38 @@ $("#felReset").addEventListener("click",()=>{
 SIGS.forEach((s,i)=>{$("#sigStaff"+i).innerHTML=staffSVG([s.notes],{perRow:1,sig:s.sig});markHeads("#sigStaff"+i);});
 
 /* ---- Notrebus ---- */
+/* Kompakt notsystem per rebus: riktiga noter som eleverna läser till
+   bokstäver, vanliga bokstäver i grått. Samma placering som i
+   tonnamnsgenomgången: C på hjälpstreck, E nedersta linjen,
+   G på rosa G-linjen, B på mittlinjen. */
+function rebusSVG(r){
+ const lineGap=20,topY=34,bottomY=topY+4*lineGap,x0=118,dx=48;
+ const W=x0+(r.parts.length-1)*dx+36,H=150;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="Notrebus">';
+ for(let i=0;i<5;i++){const y=topY+i*lineGap,g=i===3;
+  s+='<line x1="10" y1="'+y+'" x2="'+(W-10)+'" y2="'+y+'" stroke="'+(g?"#f3b8d0":"#9aa3b8")+'" stroke-width="'+(g?3:2)+'"/>';}
+ /* Klaven är ritad för staffhöjd 80 (=4*lineGap här) med G-linjen på
+    y=130 i klavens koordinater; förskjut så spiralen ringar in G-linjen. */
+ s+='<g transform="translate(2,'+(topY-70)+')">'+CLEF+'</g>';
+ r.parts.forEach(([ch,isNote],i)=>{
+  const x=x0+i*dx;
+  if(!isNote){
+   s+='<text class="rebusLetter" data-letter="'+ch+'" x="'+x+'" y="'+(topY+2*lineGap)+
+    '" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="800" fill="#667085">'+ch+'</text>';
+   return;
+  }
+  const step=stepOf(ch+"4"),y=bottomY-(step-2)*(lineGap/2);
+  if(step<=0) /* hjälpstreck, t.ex. C */
+   s+='<line x1="'+(x-20)+'" y1="'+y+'" x2="'+(x+20)+'" y2="'+y+'" stroke="#1e2433" stroke-width="2.4"/>';
+  const down=step>=6,sx=down?x-11:x+11,sy=down?y+54:y-54;
+  s+='<line x1="'+sx+'" y1="'+y+'" x2="'+sx+'" y2="'+sy+'" stroke="#1e2433" stroke-width="3"/>';
+  s+='<ellipse class="rebusNote" data-letter="'+ch+'" cx="'+x+'" cy="'+y+'" rx="13" ry="9" transform="rotate(-16 '+x+' '+y+')" fill="#1e2433" stroke="#1e2433" stroke-width="2.4"/>';
+ });
+ return s+'</svg>';
+}
 $("#rebusRow").innerHTML=REBUSES.map((r,i)=>
- '<div class="step rebus" data-rebus="'+i+'"><div class="letters">'+
- r.parts.map(([ch,isNote])=>isNote?'<span style="color:var(--accent)">'+ch+'</span>':'<span class="given">'+ch+'</span>').join("")+
- '</div><div style="color:var(--muted);font-size:16px;margin-top:4px">Lila = tonnamn · grått = vanlig bokstav</div>'+
+ '<div class="step rebus" data-rebus="'+i+'">'+rebusSVG(r)+
+ '<div style="color:var(--muted);font-size:16px;margin-top:4px">Läs noterna – vilka bokstäver gömmer sig? Grått = vanlig bokstav</div>'+
  '<div class="answer">?</div></div>').join("");
 $$("#rebusRow .rebus").forEach(card=>card.addEventListener("click",()=>{
  const r=REBUSES[+card.dataset.rebus];
